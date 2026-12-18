@@ -33,7 +33,6 @@ def make_personal_pool(state,ranked,anchors,known,history,limit=100):
                 if b not in pool:pool[b]=[0.,0.,0.,0,0.]
                 x=pool[b];x[0]+=float(r.source_rrf);x[1]=max(x[1],float(r.relevance_score))
                 x[2]+=float(r.relevance_score);x[3]+=1;x[4]+=1/(60+int(r.rank))
-        # Общий пул не зависит от обучающих/отложенных целевых оценок.
         for b in sorted(pool,key=lambda i:(-pool[i][0],i))[:limit]:
             x=pool[b]
             rows.append((uid,b,x[1],x[2]/x[3],x[3],x[0],np.log1p(counts[b]),rate[b],

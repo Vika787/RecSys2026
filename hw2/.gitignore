@@ -1,0 +1,14 @@
+artifacts/
+data/
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+*.gz
+*.zip
+*.tar
+*.npy
+*.npz
+*.cbm
+*.pt
+*.pth
+.DS_Store

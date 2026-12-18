@@ -50,7 +50,6 @@ def make_labelled_pairs(state, candidates, output_dir, seed=42, n_anchors=2400):
                     random_items.append(value);forbidden.add(value)
             rows.extend((a,i,'train','random') for i in random_items)
     frame=pd.DataFrame(rows,columns=['a','b','split','origin'])
-    # Пара и её обратная ориентация не могут оказаться в разных частях.
     frame['_lo']=np.minimum(frame.a,frame.b);frame['_hi']=np.maximum(frame.a,frame.b)
     frame=frame.drop_duplicates(['_lo','_hi']).drop(columns=['_lo','_hi']).reset_index(drop=True)
     features=pair_features(state,frame.a,frame.b)
@@ -85,7 +84,6 @@ def train_relevance(frame,features,output_dir,seed=42):
     model.fit(features[train],frame.iloc[train].label,
               eval_set=(features[valid],frame.iloc[valid].label),early_stopping_rounds=50,verbose=False)
     scores=model.predict_proba(features)[:,1]
-    # Порог выбирается на отложенных размеченных парах; пользовательский тест не используется.
     grid=np.unique(np.r_[np.linspace(.05,.95,19),.98,.99])
     y=frame.iloc[valid].label.to_numpy()
     curve=pd.DataFrame([dict(threshold=float(t),kept=int((scores[valid]>=t).sum()),

@@ -127,7 +127,6 @@ def retrieve_candidates(state, anchor_ids, output_dir, k=50, seed=42):
     worker = Path(__file__).with_name('hnsw_worker.py')
     for name in ['dense', 'lexical', 'als']:
         np.save(output/f'{name}_hnsw_input.npy', state[name])
-        # Отдельный интерпретатор исключает конфликт OpenMP PyTorch/implicit/FAISS.
         subprocess.run([sys.executable, str(worker), str(output.resolve()), name, str(k)], check=True)
         result = np.load(output/f'{name}_hnsw_result.npz')
         rows.append(pd.DataFrame({'a': result['a'], 'b': result['b'],

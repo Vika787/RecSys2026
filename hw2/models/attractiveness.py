@@ -22,7 +22,6 @@ def make_groups(state, scored, anchors, ratings, threshold):
             a=mapping[str(anchor)]
             b,scores=lists.get(a,((),()))
             before=[(int(i),int(labels[int(i)]),float(s)) for i,s in zip(b,scores) if int(i) in labels]
-            # Общая оценочная группа задаётся до фильтра, а не наличием сохранённого позитива.
             if not any(y==1 for _,y,_ in before):continue
             kept=[(i,y,s) for i,y,s in before if s>=threshold]
             base.append((group_id,uid,a,len(before),sum(y for _,y,_ in before),len(kept),sum(y for _,y,_ in kept)))
@@ -87,7 +86,6 @@ def train_attractiveness(train_frame,train_x,train_groups,valid_frame,valid_x,va
     comparison=pd.DataFrame([
         dict(order='По релевантности',groups=len(valid_groups),rows=len(valid_frame),ndcg_at_10=relevance.ndcg_at_10.mean()),
         dict(order='По аттрактивности',groups=len(valid_groups),rows=len(valid_frame),ndcg_at_10=attractiveness.ndcg_at_10.mean())]).set_index('order')
-    # Парный bootstrap по пользователям сохраняет зависимость anchors одного пользователя.
     difference=attractiveness.merge(relevance,on=['group_id','user_id'],suffixes=('_attr','_rel'))
     difference['delta']=difference.ndcg_at_10_attr-difference.ndcg_at_10_rel
     by_user=difference.groupby('user_id').agg(delta=('delta','sum'),groups=('group_id','size'))
